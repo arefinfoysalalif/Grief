@@ -854,7 +854,7 @@ export async function POST(req) {
     if (action === 'changePassword') {
       const next = String(body.nextPassword || '');
       if (next.length < 6) return err('Password must be at least 6 characters');
-      if (me.passwordHash && !verifyPassword(String(body.password || ''), me.passwordHash))
+      if (me.passwordHash && !verifyPassword(String(body.password || body.currentPassword || ''), me.passwordHash))
         return err('Current password is incorrect', 401);
       me.passwordHash = hashPassword(next);
       await saveState(s);

@@ -51,7 +51,7 @@ export async function GET(req, { params }) {
           flexDirection: 'column', boxShadow: '0 30px 80px rgba(0,0,0,.5)',
         }}>
           <div style={{ fontSize: 30, color: '#8c2f39', display: 'flex' }}>
-            💌 নাম ছাড়া একটা চিঠি
+            💌 An anonymous letter
           </div>
           <div style={{
             fontSize: body.length > 200 ? 40 : 48, lineHeight: 1.55,
@@ -62,7 +62,7 @@ export async function GET(req, { params }) {
           <div style={{
             fontSize: 27, color: '#7a6a4d', marginTop: 34, display: 'flex',
           }}>
-            — প্রেরক অজানা
+            — sender unknown
           </div>
         </div>
 
@@ -85,7 +85,7 @@ export async function GET(req, { params }) {
           alignItems: 'center', textAlign: 'center',
         }}>
           <div style={{ fontSize: 34, display: 'flex' }}>
-            তুমিও নাম ছাড়া চিঠি পাঠাও
+            Send an anonymous letter too
           </div>
           <div style={{
             fontSize: 36, fontWeight: 700, color: theme.accent,
@@ -96,7 +96,7 @@ export async function GET(req, { params }) {
           <div style={{
             fontSize: 24, color: 'rgba(243,234,216,.65)', marginTop: 18, display: 'flex',
           }}>
-            নাম ছাড়া মনের কথা · কে পাঠিয়েছে, কেউ জানবে না
+            Say it without your name · no one will know who sent it
           </div>
         </div>
       </div>

@@ -16,7 +16,7 @@ export default function AuthCallback() {
     (async () => {
       try {
         const sb = supabaseBrowser();
-        if (!sb) throw new Error('Google sign-in এখনো configure করা হয়নি');
+        if (!sb) throw new Error('Google sign-in is not configured yet');
         // Give supabase-js a moment to parse the hash / exchange the code.
         let session = null;
         for (let i = 0; i < 10 && !session; i++) {
@@ -24,12 +24,12 @@ export default function AuthCallback() {
           session = data && data.session;
           if (!session) await new Promise((r) => setTimeout(r, 400));
         }
-        if (!session) throw new Error('Google session পাওয়া যায়নি — আবার login করো');
+        if (!session) throw new Error('Google session not found — please sign in again');
         const d = await api('googleLogin', { accessToken: session.access_token });
         setSession(d.token, d.username);
         router.replace(d.needsOnboarding ? '/onboarding' : '/inbox');
       } catch (ex) {
-        setError(ex.message || 'Google login ব্যর্থ হলো');
+        setError(ex.message || 'Google sign-in failed');
       }
     })();
   }, [router]);
@@ -39,17 +39,17 @@ export default function AuthCallback() {
       <TopBar />
       {error ? (
         <div className="card fade-up" style={{ textAlign: 'center', marginTop: 40 }}>
-          <div className="serif" style={{ fontSize: 24 }}>Login হয়নি</div>
+          <div className="serif" style={{ fontSize: 24 }}>Sign-in failed</div>
           <p className="note" style={{ marginTop: 10 }}>{error}</p>
           <button className="gold-btn" style={{ marginTop: 20 }}
-            onClick={() => router.push('/inbox')}>
-            PIN দিয়ে login করো
+            onClick={() => router.push('/')}>
+            Back to home
           </button>
         </div>
       ) : (
         <div style={{ textAlign: 'center' }}>
           <div className="spinner" />
-          <p className="note">Google দিয়ে খাম খোলা হচ্ছে…</p>
+          <p className="note">Opening your envelope with Google…</p>
         </div>
       )}
       <Footer />

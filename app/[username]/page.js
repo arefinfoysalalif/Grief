@@ -19,14 +19,14 @@ export async function generateMetadata({ params }) {
   const user = await findProfile(username);
   if (!user) {
     return {
-      title: 'Grief — নাম ছাড়া মনের কথা',
+      title: 'Grief — say it without your name',
       description: 'Say it without your name.',
     };
   }
-  const title = `${user.displayName}-কে নাম ছাড়া চিঠি পাঠাও 💌`;
+  const title = `Send ${user.displayName} an anonymous letter 💌`;
   const description = user.prompt
     || user.bio
-    || 'যে কথাটা মুখে বলতে পারোনি, এখানে বলো — নাম ছাড়াই।';
+    || 'Say the words you could never say out loud — without your name.';
   return {
     title,
     description,

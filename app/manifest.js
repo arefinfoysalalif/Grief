@@ -1,8 +1,9 @@
 export default function manifest() {
   return {
-    name: 'Grief — নাম ছাড়া মনের কথা',
+    name: 'Grief — Say it without your name',
     short_name: 'Grief',
-    description: 'তোমার link share করো, নাম ছাড়া চিঠি পাও।',
+    description: 'Share your link, receive anonymous letters.',
+    lang: 'en',
     start_url: '/',
     scope: '/',
     display: 'standalone',

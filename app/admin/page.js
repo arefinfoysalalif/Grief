@@ -2,10 +2,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, timeAgo } from '../../lib/client';
 import { TopBar, Footer } from '../ui';
+import { MOOD_LABELS } from '../../lib/themes';
+import { useLang } from '../../lib/i18n';
 
 // Hidden admin panel. Login code comes from the ADMIN_CODE env var
 // (demo mode default: "demo-admin" — see README; never hardcode a real one).
 export default function Admin() {
+  const { t } = useLang();
+  const moodLabel = (m) => (MOOD_LABELS[m] ? t(MOOD_LABELS[m].en, MOOD_LABELS[m].bn) : m);
   const [adminToken, setAdminToken] = useState(null);
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
@@ -65,11 +69,11 @@ export default function Admin() {
         <TopBar />
         <form className="card fade-up" onSubmit={login} style={{ marginTop: 40 }}>
           <div className="serif" style={{ fontSize: 26 }}>Admin</div>
-          <label>Admin code</label>
+          <label>{t('Admin code', 'Admin code')}</label>
           <input type="password" value={code} onChange={(e) => setCode(e.target.value)}
             placeholder="••••••••" required autoComplete="current-password" />
           {error && <div className="err">{error}</div>}
-          <button className="gold-btn" style={{ marginTop: 20 }}>ঢুকো</button>
+          <button className="gold-btn" style={{ marginTop: 20 }}>{t('Sign in', 'ঢুকো')}</button>
         </form>
         <Footer />
       </main>
@@ -84,7 +88,7 @@ export default function Admin() {
           sessionStorage.removeItem('grief-admin-token');
           setAdminToken(null);
         }}>
-          Admin logout
+          {t('Admin logout', 'Admin logout')}
         </button>
       )} />
       <h1 className="serif" style={{ fontSize: 32, marginTop: 12 }}>Admin panel</h1>
@@ -92,28 +96,28 @@ export default function Admin() {
 
       {stats && (
         <div className="stats" style={{ gridTemplateColumns: 'repeat(4, 1fr)' }}>
-          <div className="stat"><div className="v">{stats.users}</div><div className="k">Users (+{stats.todayUsers} আজ)</div></div>
-          <div className="stat"><div className="v">{stats.letters}</div><div className="k">Letters (+{stats.todayLetters} আজ)</div></div>
-          <div className="stat"><div className="v">{stats.openReports}</div><div className="k">Open reports</div></div>
-          <div className="stat"><div className="v">{stats.published}</div><div className="k">Wall-এ প্রকাশিত</div></div>
-          <div className="stat"><div className="v">{stats.bannedUsers}</div><div className="k">Banned users</div></div>
-          <div className="stat"><div className="v">{stats.bannedFps}</div><div className="k">Banned senders</div></div>
+          <div className="stat"><div className="v">{stats.users}</div><div className="k">{t('Users', 'Users')} (+{stats.todayUsers} {t('today', 'আজ')})</div></div>
+          <div className="stat"><div className="v">{stats.letters}</div><div className="k">{t('Letters', 'Letters')} (+{stats.todayLetters} {t('today', 'আজ')})</div></div>
+          <div className="stat"><div className="v">{stats.openReports}</div><div className="k">{t('Open reports', 'Open reports')}</div></div>
+          <div className="stat"><div className="v">{stats.published}</div><div className="k">{t('Published on the wall', 'Wall-এ প্রকাশিত')}</div></div>
+          <div className="stat"><div className="v">{stats.bannedUsers}</div><div className="k">{t('Banned users', 'Banned users')}</div></div>
+          <div className="stat"><div className="v">{stats.bannedFps}</div><div className="k">{t('Banned senders', 'Banned senders')}</div></div>
           <div className="stat"><div className="v">{stats.pushSubs}</div><div className="k">Push subs</div></div>
         </div>
       )}
 
       <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
         <input value={q} onChange={(e) => setQ(e.target.value)}
-          placeholder="Search user / letter…" />
+          placeholder={t('Search user / letter…', 'User / চিঠি খুঁজো…')} />
         <button className="ghost-btn" style={{ flex: 'none' }}
           onClick={() => loadAll(adminToken, q)}>
-          খুঁজো
+          {t('Search', 'খুঁজো')}
         </button>
       </div>
 
       <div className="chips">
-        {[['reports', `Reports (${reports.filter((r) => r.status === 'open').length} open)`],
-          ['users', 'Users'], ['letters', 'Letters']].map(([id, label]) => (
+        {[['reports', `${t('Reports', 'Reports')} (${reports.filter((r) => r.status === 'open').length} open)`],
+          ['users', 'Users'], ['letters', t('Letters', 'চিঠি')]].map(([id, label]) => (
           <button key={id} className={'chip' + (tab === id ? ' on' : '')}
             onClick={() => setTab(id)}>
             {label}
@@ -123,7 +127,7 @@ export default function Admin() {
 
       <div style={{ marginTop: 18 }}>
         {tab === 'reports' && (
-          reports.length === 0 ? <p className="note">কোনো report নেই।</p>
+          reports.length === 0 ? <p className="note">{t('No reports.', 'কোনো report নেই।')}</p>
             : reports.map((r) => (
               <div key={r.id} className="card wall-card">
                 <span className="badge">{r.type}</span>{' '}
@@ -133,34 +137,34 @@ export default function Admin() {
                 </span>
                 {r.letter && (
                   <p style={{ marginTop: 10, lineHeight: 1.75 }}>
-                    <span className="badge">{r.letter.mood}</span> {r.letter.body}
+                    <span className="badge">{moodLabel(r.letter.mood)}</span> {r.letter.body}
                   </p>
                 )}
                 {r.status === 'open' && (
                   <div className="actions">
                     <button className="ghost-btn"
                       onClick={() => act('adminReportAction', { id: r.id, act: 'resolve' })}>
-                      Resolve
+                      {t('Resolve', 'Resolve')}
                     </button>
                     {r.letter && (
                       <>
                         <button className="ghost-btn"
                           onClick={() => act('adminReportAction', { id: r.id, act: 'unpublish' })}>
-                          Wall থেকে নামাও
+                          {t('Remove from wall', 'Wall থেকে নামাও')}
                         </button>
                         <button className="ghost-btn danger"
                           onClick={() => act('adminReportAction', { id: r.id, act: 'deleteLetter' })}>
-                          চিঠি মুছো
+                          {t('Delete letter', 'চিঠি মুছো')}
                         </button>
                         <button className="ghost-btn danger"
                           onClick={() => act('adminReportAction', { id: r.id, act: 'banSenderFp' })}>
-                          প্রেরক ban করো
+                          {t('Ban sender', 'প্রেরক ban করো')}
                         </button>
                       </>
                     )}
                     <button className="ghost-btn danger"
                       onClick={() => act('adminReportAction', { id: r.id, act: 'banRecipient' })}>
-                      Profile ban করো
+                      {t('Ban profile', 'Profile ban করো')}
                     </button>
                   </div>
                 )}
@@ -172,7 +176,7 @@ export default function Admin() {
           <div className="table-scroll">
             <table className="admin">
               <thead>
-                <tr><th>User</th><th>চিঠি</th><th>যোগ দিয়েছে</th><th>অবস্থা</th><th /></tr>
+                <tr><th>User</th><th>{t('Letters', 'চিঠি')}</th><th>{t('Joined', 'যোগ দিয়েছে')}</th><th>{t('Status', 'অবস্থা')}</th><th /></tr>
               </thead>
               <tbody>
                 {users.map((u) => (
@@ -180,7 +184,7 @@ export default function Admin() {
                     <td>
                       <b>{u.displayName}</b>
                       <div className="note" style={{ fontSize: 12.5 }}>
-                        {u.username ? '@' + u.username : '(username নেই)'}
+                        {u.username ? '@' + u.username : t('(no username)', '(username নেই)')}
                         {u.email ? ' · ' + u.email : ''}
                       </div>
                     </td>
@@ -195,10 +199,10 @@ export default function Admin() {
                       </button>
                       <button className="ghost-btn danger" style={{ padding: '6px 12px' }}
                         onClick={() => {
-                          if (confirm(u.displayName + '-এর account ও সব চিঠি মুছে যাবে। নিশ্চিত?'))
+                          if (confirm(t(u.displayName + '’s account and all their letters will be deleted. Are you sure?', u.displayName + '-এর account ও সব চিঠি মুছে যাবে। নিশ্চিত?')))
                             act('adminDeleteUser', { id: u.id });
                         }}>
-                        Delete
+                        {t('Delete', 'মুছো')}
                       </button>
                     </td>
                   </tr>
@@ -209,13 +213,13 @@ export default function Admin() {
         )}
 
         {tab === 'letters' && (
-          letters.length === 0 ? <p className="note">কোনো চিঠি নেই।</p>
+          letters.length === 0 ? <p className="note">{t('No letters.', 'কোনো চিঠি নেই।')}</p>
             : letters.map((l) => (
               <div key={l.id} className="card wall-card">
-                <span className="badge">{l.mood}</span>{' '}
+                <span className="badge">{moodLabel(l.mood)}</span>{' '}
                 <span className="note" style={{ fontSize: 13 }}>
                   → @{l.to} · {timeAgo(l.createdAt)}
-                  {l.published ? ' · প্রকাশিত' : ''}
+                  {l.published ? t(' · published', ' · প্রকাশিত') : ''}
                   {l.flagged ? ` · ⚠ toxicity ${l.toxicity}` : ''}
                   {l.selfHarm ? ' · self-harm signal' : ''}
                   {l.reported ? ' · reported' : ''}
@@ -224,9 +228,9 @@ export default function Admin() {
                 <div className="actions">
                   <button className="ghost-btn danger"
                     onClick={() => {
-                      if (confirm('চিঠিটা মুছে ফেলবে?')) act('adminDeleteLetter', { id: l.id });
+                      if (confirm(t('Delete this letter?', 'চিঠিটা মুছে ফেলবে?'))) act('adminDeleteLetter', { id: l.id });
                     }}>
-                    চিঠি মুছো
+                    {t('Delete letter', 'চিঠি মুছো')}
                   </button>
                 </div>
               </div>

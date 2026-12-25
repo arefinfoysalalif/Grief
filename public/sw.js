@@ -1,5 +1,5 @@
 // Grief service worker: cache-first static, network-first pages, API never cached.
-const CACHE = 'grief-v2';
+const CACHE = 'grief-v3';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/icons/icon-192', '/icon'])).then(() => self.skipWaiting()));
 });
@@ -24,9 +24,9 @@ self.addEventListener('fetch', (e) => {
 self.addEventListener('push', (e) => {
   let data = {};
   try { data = e.data ? e.data.json() : {}; } catch {}
-  const title = data.title || 'Grief — নাম ছাড়া মনের কথা';
+  const title = data.title || 'Grief — Say it without your name';
   e.waitUntil(self.registration.showNotification(title, {
-    body: data.body || 'তোমার খামে নতুন একটা নাম-ছাড়া চিঠি এসেছে 💌',
+    body: data.body || 'A new anonymous letter has arrived in your inbox 💌',
     icon: '/icons/icon-192',
     badge: '/icons/icon-192',
     data: { url: data.url || '/inbox' },

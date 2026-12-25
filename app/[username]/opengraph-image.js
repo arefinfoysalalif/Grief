@@ -6,7 +6,7 @@ import { ogFonts, ogFontFamily } from '../../lib/og-font';
 export const dynamic = 'force-dynamic';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
-export const alt = 'Grief — নাম ছাড়া মনের কথা';
+export const alt = 'Grief — say it without your name';
 
 export default async function OgImage({ params }) {
   const username = decodeURIComponent(params.username || '').toLowerCase();
@@ -19,8 +19,8 @@ export default async function OgImage({ params }) {
   const fonts = await ogFonts();
   const name = user ? user.displayName : 'Grief';
   const prompt = user
-    ? (user.prompt || 'আমাকে নাম ছাড়া চিঠি পাঠাও')
-    : 'নাম ছাড়া মনের কথা';
+    ? (user.prompt || 'Send me an anonymous letter')
+    : 'Say it without your name';
 
   return new ImageResponse(
     (
@@ -47,7 +47,7 @@ export default async function OgImage({ params }) {
           border: `2px solid ${theme.accent}`, borderRadius: 999,
           padding: '12px 34px', display: 'flex',
         }}>
-          💌 নাম ছাড়া চিঠি পাঠাও{user ? ` · /${user.username}` : ''}
+          💌 Send an anonymous letter{user ? ` · /${user.username}` : ''}
         </div>
       </div>
     ),
